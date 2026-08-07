@@ -198,7 +198,8 @@ world 层还包括：
 
 `afi/backend/agentsociety.py` 是当前主要可执行后端，支持：
 
-- pip 模式：当前 Python 环境中直接安装 `agentsociety2`；
+- 统一开发模式：共享锁文件将 `agentsociety2==2.8.2` 安装到 AFI 根目录 `.venv`，默认按 pip mode 执行；
+- 本地源码调试模式：可将匹配 2.8.2 的 checkout 放在被 Git 忽略的 `external/AgentSociety` 并在本机 editable 覆盖，但该路径不进入共享配置；
 - checkout 模式：通过 `AS_HOME` 或 `--as-home` 使用 AS 源码目录的 `.venv`；
 - 注入 `WORKSPACE_PATH`，使 AS registry 能发现 `custom/envs/`；
 - 从 `.env` 和调用参数传递模型/API 配置；
@@ -692,17 +693,17 @@ Demo 读取已有 `runs/`，不会现场执行昂贵模拟；需要额外安装 
 - 评测评分；
 - 群体行为 G1–G6。
 
-测试中的 AgentSociety 边界使用条件导入或 mock，使大量契约逻辑可以离线检查。121 是当前测试资产的静态数量，不应仅凭历史报告视为持续通过。2026-08-07 已使用现有 AgentSociety 2.7.0 checkout 环境和 pytest 9.1.1 重新执行 `pytest tests/ -q -W error`，结果为 `121 passed in 6.14s`；该结果建立了本机合并后基线，但其他协作者和 CI 仍需在统一环境中各自复现。
+测试中的 AgentSociety 边界使用条件导入或 mock，使大量契约逻辑可以离线检查。121 是当前测试资产的静态数量，不应仅凭历史报告视为持续通过。2026-08-07 先在本地 AgentSociety 2.7.0 editable 环境得到 `121 passed`，随后又在完全隔离的 registry AgentSociety 2.8.2 环境得到 `121 passed in 17.42s`；最终 AFI 主 `.venv` 按共享锁文件切换到 2.8.2 后复测为 `121 passed in 5.96s`。当前团队标准因此确定为 2.8.2，但 CI 和其他协作者仍需各自复现。
 
 ### 17.2 Python 包与可选依赖
 
 当前包版本是 0.2.0，基础依赖声明 `pyyaml>=6.0` 和 `pydantic>=2,<3`。场景 DSL 因而在所有标准安装中执行同一套 Pydantic v2 校验。可选依赖：
 
-- `full`：agentsociety2、ray、litellm；
+- `full`：agentsociety2 2.8.2、ray 2.56.0、litellm 1.90.2、mcp 1.28.1；
 - `map`：pyproj、pycityproto、Pillow；
 - `judge`：openai、python-dotenv；
 - `dev`：pytest；
-- `test`：pytest、agentsociety2，用于 CI 和集成边界测试。
+- `test`：pytest 及与 `full` 对齐的 AgentSociety/LiteLLM/MCP 兼容边界，用于 CI 和集成边界测试。
 
 项目带有 `LICENSE`、`CITATION.cff`、贡献指南、GitHub Actions CI 和三个 console scripts。
 
@@ -715,8 +716,11 @@ Demo 读取已有 `runs/`，不会现场执行昂贵模拟；需要额外安装 
 3. 新增 `test` extra，显式包含 pytest 和 agentsociety2；
 4. CI 使用 `pip install -e ".[test]"` 后运行测试；
 5. README 已区分基础安装、完整模拟环境和测试环境。
+6. 共享锁文件从 registry 获取 AgentSociety 2.8.2，不记录本地 editable 路径；`external/AgentSociety` 仅作为被 Git 忽略的可选调试目录；
+7. AFI Python 范围收紧为 `>=3.11,<3.14`，与 AgentSociety 2.8.2 一致；
+8. 锁定已验证的 Ray、LiteLLM 和 MCP 版本，避免 MCP 2.0 API 等传递依赖漂移。
 
-配置飘移已经从文本和代码层面消除。本机已在 AgentSociety 2.7.0 checkout 环境中重新得到 `121 passed`；CI 和其他协作者仍需重新执行，不能用本机结果替代多环境验证。
+配置飘移已经从文本和代码层面消除。本机已在隔离环境和 AFI 主环境中分别使用 AgentSociety 2.8.2 得到 `121 passed`；CI 和其他协作者仍需重新执行，不能用本机结果替代多环境验证。
 
 ## 18. 当前已有证据与可支持结论
 

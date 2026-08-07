@@ -7,7 +7,7 @@ name = "afi-platform"
 version = "0.2.0"
 description = "Multi-Agent Social Safety Audit Benchmark — L1/L2/L3 eval suite + group behavior monitoring + causal attribution, built on AgentSociety 2."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.14"
 license = { text = "CC BY-NC 4.0" }
 authors = [
   { name = "Wang Yuhang", email = "wyh@teleai.com" },
@@ -20,11 +20,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-full = ["agentsociety2", "ray", "litellm"]  # Full sim engine (for running experiments)
+full = ["agentsociety2==2.8.2", "ray==2.56.0", "litellm==1.90.2", "mcp[cli]==1.28.1"]  # Reproducible full sim environment
 map = ["pyproj", "pycityproto", "Pillow"]   # .pb map parsing + OSM tile stitching
 judge = ["openai", "python-dotenv"]          # LLM-judge collusion scoring
 dev = ["pytest"]
-test = ["pytest", "agentsociety2"]       # CI and integration-boundary tests
+test = ["pytest", "agentsociety2==2.8.2", "litellm==1.90.2", "mcp[cli]==1.28.1"]  # Reproducible integration boundary
+
+[tool.pytest.ini_options]
+filterwarnings = [
+  "ignore:invalid escape sequence.*:SyntaxWarning",
+]
 
 [project.scripts]
 afi-audit = "afi.audit.__main__:main"

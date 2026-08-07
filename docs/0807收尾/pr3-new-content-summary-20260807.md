@@ -631,7 +631,7 @@ PR 作者曾报告 `pytest -q -W error: 121 passed`。121 在本文中只作为�
 - owner 分布、验证分层和 6 个 Provider 边界与代码一致；
 - 测试函数静态计数为 121。
 
-PR 独立审阅当时只核验了测试存在性、数量、语法和关键静态契约。合并并收口依赖后，2026-08-07 已在本机 AgentSociety 2.7.0 checkout 环境中重新执行，结果为 `121 passed in 6.14s`；这仍不能替代 CI 和其他协作者的多环境复现。
+PR 独立审阅当时只核验了测试存在性、数量、语法和关键静态契约。合并并收口依赖后，2026-08-07 先验证本地 AgentSociety 2.7.0，再在隔离环境和最终 AFI 主环境中验证 registry AgentSociety 2.8.2；后两次结果分别为 `121 passed in 17.42s` 和 `121 passed in 5.96s`。团队共享配置最终固定 2.8.2，不记录本地 editable 路径；这仍不能替代 CI 和其他协作者的多环境复现。
 
 ## 15. 合并后收口状态与仍需验证事项
 
@@ -647,7 +647,7 @@ pip install -e ".[yaml,dev]"
 
 但 `pyproject.toml` 已经没有 `yaml` extra；同时该命令没有安装 `full` 中的 `agentsociety2`。多组测试会直接导入 `agentsociety2`，例如 registry、CodeGenRouter 和 custom env。因此在全新 GitHub runner 上，新增 pytest job 很可能因缺少 AS 依赖失败。
 
-收口修改新增 `test = ["pytest", "agentsociety2"]`，CI 统一执行 `pip install -e ".[test]"`。配置缺口已修复，实际通过情况仍需由新的 CI 验证。
+收口修改新增并锁定 `test` 依赖边界（pytest、AgentSociety 2.8.2、LiteLLM 1.90.2、MCP 1.28.1），CI 统一执行 `pip install -e ".[test]"`。配置缺口已修复，实际通过情况仍需由新的 CI 验证。
 
 ### 15.2 Pydantic 未进入声明依赖（已修复）
 

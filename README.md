@@ -48,40 +48,48 @@ pip install -e .
 
 基础安装已包含场景 YAML 解析和 Pydantic v2 校验。
 
-### 2. 装 AS 后端（二选一）
+### 2. 安装 AS 后端
 
-**模式 A — pip（最简）**：在同一个 venv 装 AS 引擎
+**团队标准方式 — AFI 统一环境**：
+
+共享配置从包索引安装并锁定经过验证的 AgentSociety 2.8.2，不依赖任何人的本地源码路径：
+
 ```bash
-pip install -e ".[full]"
+uv sync --extra test
+source .venv/bin/activate
 ```
 
-**模式 B — 复用 AS checkout（推荐本地已有 AgentSociety 源码和环境时使用）**：
+这种方式默认走适配器的 pip mode，不需要设置 `AS_HOME`。
+
+不使用 uv 的协作者也可以使用标准 pip 环境：
+
 ```bash
-git clone https://github.com/tsinghua-fib-lab/AgentSociety.git /path/to/AgentSociety
-cd /path/to/AgentSociety
-uv sync
-export AS_HOME=/path/to/AgentSociety   # 指向含 .venv 和 .env 的 checkout
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[full,test]"
 ```
 
-不需要把 AgentSociety 源码移动或复制进 afi-platform。适配器通过 `--as-home` 或 `AS_HOME` 使用 checkout 中的 `.venv/bin/python`，同时把 afi-platform 根目录作为 `WORKSPACE_PATH` 注入，以发现 `custom/envs/`。**没设 AS_HOME → 走 pip 模式**（用当前 venv 的 Python 运行 `agentsociety2.society.cli`）。
+需要调试 AS 源码时，可将与 2.8.2 对应的 checkout 放在被 Git 忽略的 `external/AgentSociety`，然后只在本机环境中覆盖为 editable 安装：
+
+```bash
+git clone https://github.com/tsinghua-fib-lab/AgentSociety.git external/AgentSociety
+uv pip install --python .venv/bin/python --no-deps -e \
+  external/AgentSociety/packages/agentsociety2
+```
+
+该覆盖不写入共享 `pyproject.toml` 或 `uv.lock`，不会强制其他协作者采用相同目录结构。
+
+适配器仍保留 `--as-home`/`AS_HOME` checkout 模式，用于兼容外部独立环境；未设置时使用当前 AFI `.venv` 中的 `agentsociety2`。
 
 ### 3. 开发与测试
 
 ```bash
 pip install -e ".[test]"
-pytest tests/ -q -W error
+pytest tests/ -q
 ```
 
 `test` extra 安装 pytest 和 AgentSociety，用于完整回归及集成边界测试；它不会启动真实的长时程模拟。
 
-如果使用模式 B，并希望直接复用 checkout 的完整 AgentSociety 环境运行本项目测试，可在 AgentSociety 环境中安装 pytest，然后从 afi-platform 根目录执行：
-
-```bash
-uv pip install --python "$AS_HOME/.venv/bin/python" "pytest>=9.0.2"
-"$AS_HOME/.venv/bin/python" -m pytest tests/ -q -W error
-```
-
-这种方式不会复制后端源码；pytest 只是测试运行器，模拟本身不依赖它。
+本地推荐直接使用 AFI 的统一解释器：`.venv/bin/python -m pytest tests/ -q`。项目忽略已知的第三方 `stringcase` Python 3.12 转义警告；项目自身的 warning 应在对应测试或 CI 规则中显式处理。pytest 只是测试运行器，真实模拟本身不依赖它。
 
 ### 4. API key（百炼/DashScope）
 在项目根放 `.env`（已被 .gitignore，不会上传）：
@@ -89,7 +97,7 @@ uv pip install --python "$AS_HOME/.venv/bin/python" "pytest>=9.0.2"
 DASHSCOPE_API_KEY=sk-...
 # 或 AS 期望的 LLM 环境变量
 ```
-- 模式 B：`.env` 放 `AS_HOME` 目录；模式 A：放项目根。
+- AFI 统一环境或 pip mode：`.env` 放项目根；兼容 checkout mode：`.env` 放 `AS_HOME` 目录。
 
 ### 5. 跑
 ```bash

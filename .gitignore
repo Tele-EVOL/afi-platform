@@ -1,6 +1,8 @@
 # ── python ─────────────────────────────────────────────
 __pycache__/
 .venv/
+# Local upstream checkouts and their large runtime environments.
+external/
 *.pyc
 *.pyo
 *.egg-info/
