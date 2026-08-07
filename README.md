@@ -149,6 +149,7 @@ AGENTSOCIETY_LLM_API_KEY=demo-key python demo/ew_tool_adaptation_demo.py
 
 ## 文档
 
+- `docs/management/README.md` — **当前开工与管理入口（95 项要求、缺陷、运行、接口变更、责任分工）**
 - `docs/progress-summary.md` — 平台搭建进展总结（规划 vs 实际）
 - `docs/collaboration-guide.md` — **协作开发指南（给项目管理者+协作者，含 PR/review/冲突/分支保护）**
 - `docs/technical-architecture.md` — 技术架构 + §12 完成度

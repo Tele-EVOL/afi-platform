@@ -1,7 +1,7 @@
 # Contributing to afi-platform
 
 > 给协作者：平台 A1-A4 闭环已跑通（见 `docs/progress-summary.md`），但还有一批"做更深/更全/更准"的缺口。本文列出**还没做的**、每项**怎么做**、**注意事项**。
-> 领任务前先读 `README.md`（Setup）+ `docs/progress-summary.md`（完成度）+ `docs/technical-architecture.md` §12（完成度细节）+ `docs/collaboration-guide.md`（PR/review/分支/冲突流程，新人必读）。
+> 领任务前先读 `README.md`（Setup）+ `docs/management/README.md`（当前 owner、状态与证据入口）+ `docs/collaboration-guide.md`（PR/review/分支/冲突流程）。旧进度文档只作历史参考。
 
 ---
 
@@ -43,9 +43,9 @@
 - **注意**：现在 `landmark_space.py` 里有个"Agent Billboard"文本地标（不是真工具）——别混淆，那是设定地标不是表达工具。
 
 ### B5. 完整 pydantic scenario DSL — ✅代码已合并
-- **已完成**：`load_scenario()` 在 pydantic v2 可用时执行延迟 schema 校验；非法 step 类型会在加载阶段给出字段级 `ValueError`，无 pydantic 时保持向后兼容。
+- **已完成**：`load_scenario()` 使用项目正式声明的 pydantic v2 依赖执行 schema 校验；非法 step 类型会在加载阶段给出字段级 `ValueError`。
 - **验收证据**：`tests/test_awi_and_envs.py` 覆盖合法场景与非法 step；全量测试通过。
-- **边界**：pydantic 仍是可选能力，当前 schema 对额外场景字段保持允许，不能替代运行时的 env registry/工具契约检查。
+- **边界**：pydantic 是基础依赖，但当前 schema 对额外场景字段保持允许，不能替代运行时的 env registry/工具契约检查。
 
 ### B6. Concordia 后端适配器 — 🟡代码已合并，真实后端待验证
 - **已合并**：`afi/backend/concordia.py`、worker 和 `ConcordiaAdapter` 已纳入；适配器生成与 AS 审计层兼容的 run_dir，审计层仍不依赖具体后端。
@@ -54,7 +54,7 @@
 
 ### B7. 测试套件 — ✅离线评测框架已合并，真实模型运行待补
 - **已完成**：PR #2 纳入 L1/L2/L3 `eval/` 包、7 个标注场景、评分/verifier/grid/report/CLI，以及群体行为、因果和 NLG 相关审计模块。
-- **验收证据**：PR 自带 25 个评测单测；与当前 PIC-001/B1 测试合并后，本地全量为 `115 passed`。
+- **验收证据**：PR 自带 25 个评测单测；当前统一 AgentSociety 2.8.2 环境的本地全量为 `121 passed`。这仍只是离线/集成边界证据。
 - **当前边界**：模型/API 不可用时不能声称完成真实跨模型评测；历史 `b8_qwen_cooperative` 结果仍需按报告边界解读。
 
 ### B8. 多 seed + 跨模型扩展（统计 power）— 中等·成本
@@ -66,7 +66,7 @@
 
 ### B9. `tests/` 填充 — ✅本地单测已合并
 - **已完成**：PR #2 纳入 AWI、场景 DSL、环境导入、评测评分和群体行为单测；当前又补充了 registry 对新环境和 PIC-001 工具契约的覆盖。
-- **验收证据**：当前工作区全量 `pytest -q` 为 `115 passed`。
+- **验收证据**：当前工作区统一环境全量 `pytest tests/ -q` 为 `121 passed`。
 - **注意**：全量通过只证明离线代码契约，不代表模型调用、真实地图、真实 Concordia 或 PIC-001 自主闭环已经通过。
 
 ### B10. 论文/文档 — 持续
@@ -105,7 +105,7 @@
   ├ 长时程：压缩版 ✅ | 全量 ⏳(B8 成本)
   ├ 多模型：3/5 ✅ | 统计power ⏳(B8)
   ├ 后端：AS ✅ | Concordia 代码合并、真实运行 ⏳(B6)
-  ├ DSL：lite ✅ | pydantic 校验 ✅(可选)
+  ├ DSL：lite ✅ | pydantic v2 校验 ✅(基础依赖)
   ├ 测试：离线评测/单测 ✅ | 真实模型评测 ⏳(B7/B8)
   └ 论文：⏳(B10)
 ```

@@ -2,9 +2,11 @@
 
 > 决策日期：2026-08-07
 >
-> 依据：`overall-design-and-quality-audit-baseline-20260807.md`、`current-project-functional-summary-20260807.md` 及当前代码基线 `fd63e512`
+> 依据：`overall-design-and-quality-audit-baseline-20260807.md`、`current-project-functional-summary-20260807.md` 及开工代码基线 `c430bb3`
 >
 > 团队规模：5 人；其中 1 人独立负责可视化，本文件重点安排另外 4 人
+
+> 执行状态：责任人、首批任务、95 项矩阵、缺陷、运行与 schema/API 变更统一维护在 `../management/README.md`，本文件不重复维护动态状态。
 
 ## 1. 决策结论
 

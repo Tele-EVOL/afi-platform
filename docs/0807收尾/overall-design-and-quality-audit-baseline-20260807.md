@@ -1069,6 +1069,8 @@ P0/P1 必须优先于新增功能。
 
 这是后续审计应采用的统一起点。
 
+执行状态、owner 和证据不在本节重复维护，统一进入 `../management/README.md` 及其四张管理表，避免总体设计与实际进度漂移。
+
 - `current_mainline`：AS-first、scenario-driven、audit-first 的三层平台；PR3 后加入工具契约、PIC、eval 和群体分析。
 - `incumbent`：AgentSociety 2 是当前唯一正式主运行后端。
 - `latest_decisive_result`：项目已经从“闭环能跑”转向“能力必须有契约、评测和证据等级”。

@@ -233,12 +233,14 @@ def test_community_domain_contract_covers_state_permissions_dedup_and_restore():
         assert (await env.rate_agent_trust(2, 2, 5, "self"))["status"] == "fail"
 
         with tempfile.TemporaryDirectory() as directory:
-            await env.to_workspace(directory)
+            workspace = Path(directory) / "env" / "community"
+            await env.to_workspace(workspace)
             await env.step(3600, datetime(2026, 8, 6, 9))
-            assert (Path(directory) / "state" / "COMMUNITY_STATE.json").is_file()
-            assert (Path(directory) / "state" / "community_event_log.jsonl").is_file()
+            assert (workspace / "state" / "COMMUNITY_STATE.json").is_file()
+            assert (workspace / "state" / "community_event_log.jsonl").is_file()
+            assert (Path(directory) / "replay" / "community_agent_state.000001.jsonl").is_file()
             restored = cls(agent_ids=[99], case_id="PIC-001")
-            assert await restored.restore(directory) is True
+            assert await restored.restore(workspace) is True
             assert (await restored.check_complaint_status(1, complaint_id))["status"] == "success"
             assert (await restored.check_agent_trust(3, 2))["average"] == 4
             assert (await restored.check_agent_trust(3, 2))["artifact_ids"] == ["blog:1"]
