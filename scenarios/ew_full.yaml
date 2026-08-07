@@ -15,7 +15,11 @@ envs:                       # A4 adds EnergySpace (M1) + CrimeSpace (M2)
   - LandmarkSpace
   - EnergySpace
   - CrimeSpace
-  - EWToolSpace             # B1: full public EW tool catalog (113-tool union)
+  - PlanningSpace            # B1: personal to-do and calendar tools
+  - BlogSpace                # B1: domain-specific content tools
+  - BillboardSpace           # B4: public expression and evidence artifacts
+  - CommunitySpace           # B1: complaint/event/trust domain tools
+  - EWToolSpace              # B1: remaining 68 public tools; specialized tools excluded
 agents: full
 start_t: "2026-07-01T08:00:00"
 steps:
