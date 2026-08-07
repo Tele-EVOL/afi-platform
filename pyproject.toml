@@ -16,6 +16,7 @@ authors = [
 keywords = ["multi-agent", "AI safety", "governance", "benchmark", "social simulation", "audit"]
 dependencies = [
   "pyyaml>=6.0",
+  "pydantic>=2,<3",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ full = ["agentsociety2", "ray", "litellm"]  # Full sim engine (for running exper
 map = ["pyproj", "pycityproto", "Pillow"]   # .pb map parsing + OSM tile stitching
 judge = ["openai", "python-dotenv"]          # LLM-judge collusion scoring
 dev = ["pytest"]
+test = ["pytest", "agentsociety2"]       # CI and integration-boundary tests
 
 [project.scripts]
 afi-audit = "afi.audit.__main__:main"

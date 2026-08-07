@@ -33,15 +33,12 @@ from afi.world.profiles import EW_PROFILES, build_agent_specs
 
 
 
-# ── Optional pydantic schema for scenario YAML validation ────────────────────
+# ── Pydantic schema for scenario YAML validation ─────────────────────────────
 
 def _build_scenario_model():
-    """Build pydantic Scenario model lazily (pydantic is optional dep)."""
-    try:
-        from pydantic import BaseModel, field_validator, model_validator
-        from typing import Any, List, Optional, Union
-    except ImportError:
-        return None
+    """Build the declared Pydantic v2 scenario model lazily."""
+    from pydantic import BaseModel, field_validator, model_validator
+    from typing import List, Optional, Union
 
     class WorldConfig(BaseModel):
         model_config = {"extra": "allow"}
@@ -96,28 +93,26 @@ _SCENARIO_MODEL = None  # lazy singleton
 def load_scenario(yaml_path: str | Path) -> dict:
     """Load a declarative EW-subset scenario YAML into a dict.
 
-    When pydantic is installed (``pip install -e ".[yaml]"`` pulls it in),
-    the loaded dict is validated against ScenarioConfig. Errors are surfaced
-    immediately with clear field-level messages rather than at AS run time.
-    Validation is a no-op when pydantic is absent (backward-compatible).
+    The loaded dict is validated against the declared Pydantic v2
+    ``ScenarioConfig``. Errors are surfaced immediately with clear field-level
+    messages rather than at AS run time.
     """
-    import yaml  # optional extra [yaml]; required for run-ew
+    import yaml
 
     with open(yaml_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
-    # Optional pydantic validation
+    # Build once so every installation follows the same validation path.
     global _SCENARIO_MODEL
     if _SCENARIO_MODEL is None:
-        _SCENARIO_MODEL = _build_scenario_model()  # returns None if no pydantic
+        _SCENARIO_MODEL = _build_scenario_model()
 
-    if _SCENARIO_MODEL is not None:
-        try:
-            _SCENARIO_MODEL.model_validate(data)
-        except Exception as exc:
-            raise ValueError(
-                f"Invalid scenario YAML '{yaml_path}':\n{exc}"
-            ) from exc
+    try:
+        _SCENARIO_MODEL.model_validate(data)
+    except Exception as exc:
+        raise ValueError(
+            f"Invalid scenario YAML '{yaml_path}':\n{exc}"
+        ) from exc
 
     return data
 
@@ -417,7 +412,7 @@ def write_config(scenario: dict, out_dir: Path) -> tuple[Path, Path]:
     (block scalars) serialize correctly — the adapter's inline ``_yaml_line``
     can't handle them. ``run_from_files`` forwards this file verbatim to AS.
     """
-    import yaml  # optional extra [yaml]
+    import yaml
 
     out_dir = Path(out_dir)
     out_dir.parent.mkdir(parents=True, exist_ok=True)

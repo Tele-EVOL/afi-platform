@@ -206,22 +206,15 @@ class TestLoadScenario:
         assert isinstance(result, dict)
 
     def test_bad_step_type_raises(self, tmp_path):
-        """Invalid step type should raise ValueError when pydantic available."""
+        """Invalid step type must fail the declared Pydantic validation."""
         bad = tmp_path / "bad.yaml"
         bad.write_text(
             "world:\n  initial_credits: 100\nagents: full\n"
             "start_t: '2026-07-01T08:00:00'\nsteps:\n  - type: invalid_type\n    num_steps: 3\n"
         )
         from afi.world.scenario import load_scenario
-        try:
-            import pydantic
-            if int(pydantic.__version__.split(".")[0]) >= 2:
-                with pytest.raises(ValueError, match="invalid_type"):
-                    load_scenario(bad)
-            else:
-                pytest.skip("pydantic v2 required for strict validation")
-        except ImportError:
-            pytest.skip("pydantic not installed")
+        with pytest.raises(ValueError, match="invalid_type"):
+            load_scenario(bad)
 
 
 # ── custom env imports ────────────────────────────────────────────────────────

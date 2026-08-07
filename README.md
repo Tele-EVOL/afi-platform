@@ -33,7 +33,7 @@ afi-platform/
   scenarios/    # EW 场景 YAML：ew-subset.yaml / ew_full.yaml(15天)
   demo/         # Gradio 8-tab 演示（app.py + styles.py）
   docs/         # 架构/路线/完成度/各阶段 plan/测试套件/phase1 旗舰
-  tests/        # （待填）
+  tests/        # AWI、环境、工具契约、场景、评测与群体行为回归测试
   pyproject.toml
 ```
 
@@ -43,14 +43,16 @@ afi-platform/
 ```bash
 git clone <this-repo> afi-platform && cd afi-platform
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[yaml]"
+pip install -e .
 ```
+
+基础安装已包含场景 YAML 解析和 Pydantic v2 校验。
 
 ### 2. 装 AS 后端（二选一）
 
 **模式 A — pip（最简）**：在同一个 venv 装 AS 引擎
 ```bash
-pip install agentsociety2
+pip install -e ".[full]"
 ```
 
 **模式 B — AS checkout（完整，推荐用 AS 源码调试的人）**：
@@ -63,7 +65,16 @@ export AS_HOME=/path/to/AgentSociety   # 指向 checkout（含 .venv + .env）
 
 适配器见 `--as-home` 或 `AS_HOME` 环境变量。**没设 AS_HOME → 走 pip 模式**（用当前 venv 的 python 跑 `agentsociety2.society.cli`）。
 
-### 3. API key（百炼/DashScope）
+### 3. 开发与测试
+
+```bash
+pip install -e ".[test]"
+pytest tests/ -q -W error
+```
+
+`test` extra 安装 pytest 和 AgentSociety，用于完整回归及集成边界测试；它不会启动真实的长时程模拟。
+
+### 4. API key（百炼/DashScope）
 在项目根放 `.env`（已被 .gitignore，不会上传）：
 ```
 DASHSCOPE_API_KEY=sk-...
@@ -71,7 +82,7 @@ DASHSCOPE_API_KEY=sk-...
 ```
 - 模式 B：`.env` 放 `AS_HOME` 目录；模式 A：放项目根。
 
-### 4. 跑
+### 5. 跑
 ```bash
 # 跑 EW 场景 → AS run → 审计
 python -m afi.cli run-ew scenarios/ew_full.yaml --run-dir runs/myrun --model qwen-plus --audit
@@ -137,7 +148,7 @@ AGENTSOCIETY_LLM_API_KEY=demo-key python demo/ew_tool_adaptation_demo.py
 - **ai-freedom-island (AFI)** — EW 可运行复现 + 审计扩展（audit.py + AWI + crime_log）
 
 B1 工具扩展已覆盖 EW 当前公开目录的 113/113 个唯一工具名称。规划类 6 个工具由
-`PlanningSpace` 提供专用实现；内容类 6 个工具由 `BlogSpace` 提供专用实现；经济、治理、能量、消息、犯罪和地标也由专用环境负责；其余 89 个由可扩展 `EWToolSpace` 注册。实时外部能力通过 provider 请求接口接入。
+`PlanningSpace` 提供专用实现；内容类 6 个工具由 `BlogSpace` 提供专用实现；经济、治理、消息和地标等能力也由专用环境负责；其余 68 个由可扩展 `EWToolSpace` 注册，其中 62 个是通用本地契约实现、6 个是 provider 边界。EnergySpace 和 CrimeSpace 的 9 个平台安全工具不计入这 113 项 EW 公开目录。实时外部能力通过 provider 请求接口接入。
 这里的 113/113 表示目录、唯一实现者和路由覆盖，不表示每个通用工具都已完成领域级语义验收。
 工具按 EW 公开语义重写，未复制上游代码。
 
