@@ -29,6 +29,7 @@ afi_report_*.html
 results/*
 !results/.gitkeep
 agentsociety_data/
+.agentsociety/
 
 # ── demo build artifacts ──────────────────────────────
 demo/_audit_*.html
@@ -44,3 +45,6 @@ demo/.vite/
 
 # ── private/local docs (personal notes, not for public repo) ──
 docs/测试套件-通俗理解.md
+
+# ── local Feishu Slides intermediates ─────────────────────
+.lark-slides/

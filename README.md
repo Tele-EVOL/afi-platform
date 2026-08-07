@@ -97,6 +97,17 @@ python -m afi.cli attribution <run_dir> --counterfactual \
 # 只读命令（audit/awi/attribution 无 --counterfactual）不调 AS，不需要 AS_HOME
 ```
 
+### EW 工具适配 Demo
+
+无需真实 LLM 调用，可直接查看 B1 改动带来的工具覆盖、状态、权限、幂等、恢复和经济
+结算行为：
+
+```bash
+AGENTSOCIETY_LLM_API_KEY=demo-key python demo/ew_tool_adaptation_demo.py
+```
+
+完整改动说明见 `docs/original-fork-changes.md`。
+
 > 注：`python -m afi` 若报"cannot be directly executed"，用 `python -m afi.cli`（包无 `__main__.py`），或装后用 console script `run-afi`。
 
 ## 完成度（诚实）
@@ -124,6 +135,11 @@ python -m afi.cli attribution <run_dir> --counterfactual \
 - **AgentSociety 2** — `https://github.com/tsinghua-fib-lab/AgentSociety`（sim 引擎，pip dep `agentsociety2`）
 - **Emergence World** — 官方世界设定集（manifesto/宪法/地标/AWI/Season1 数据，研究用 license）
 - **ai-freedom-island (AFI)** — EW 可运行复现 + 审计扩展（audit.py + AWI + crime_log）
+
+B1 工具扩展已覆盖 EW 当前公开目录的 113/113 个唯一工具名称。规划类 6 个工具由
+`PlanningSpace` 提供专用实现；内容类 6 个工具由 `BlogSpace` 提供专用实现；经济、治理、能量、消息、犯罪和地标也由专用环境负责；其余 89 个由可扩展 `EWToolSpace` 注册。实时外部能力通过 provider 请求接口接入。
+这里的 113/113 表示目录、唯一实现者和路由覆盖，不表示每个通用工具都已完成领域级语义验收。
+工具按 EW 公开语义重写，未复制上游代码。
 
 ## License
 
