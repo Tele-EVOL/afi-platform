@@ -1,8 +1,8 @@
 name: CI
 
 # Runs on every PR and every push to main.
-# Lightweight smoke test: install afi (no heavy deps — afi's deps are lazy-imported)
-# and verify imports + CLI parse. Does NOT run AS (needs AS_HOME/keys + minutes).
+# Install the declared test environment and verify imports, CLI parsing, and the
+# offline/integration-boundary suite. This does not launch a real AS simulation.
 # A red CI = PR broke imports or CLI → must fix before merge (branch protection enforces).
 
 on:
@@ -22,10 +22,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install afi (no heavy deps; afi's deps are lazy-imported)
-        run: pip install -e ".[yaml,dev]"
+      - name: Install afi test environment
+        run: pip install -e ".[test]"
 
-      - name: Import smoke (audit/world/backend all import without AS/pyyaml at module load)
+      - name: Import smoke
         run: |
           python -c "import afi; \
           from afi.audit import awi, causal, attribution, sensorium, tunnel_vision, collude, runtime_monitor, comparison, statistical, decision_trace, replay_data, html_report, load; \

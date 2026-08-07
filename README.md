@@ -33,7 +33,7 @@ afi-platform/
   scenarios/    # EW 场景 YAML：ew-subset.yaml / ew_full.yaml(15天)
   demo/         # Gradio 8-tab 演示（app.py + styles.py）
   docs/         # 架构/路线/完成度/各阶段 plan/测试套件/phase1 旗舰
-  tests/        # （待填）
+  tests/        # AWI、环境、工具契约、场景、评测与群体行为回归测试
   pyproject.toml
 ```
 
@@ -43,35 +43,63 @@ afi-platform/
 ```bash
 git clone <this-repo> afi-platform && cd afi-platform
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[yaml]"
+pip install -e .
 ```
 
-### 2. 装 AS 后端（二选一）
+基础安装已包含场景 YAML 解析和 Pydantic v2 校验。
 
-**模式 A — pip（最简）**：在同一个 venv 装 AS 引擎
+### 2. 安装 AS 后端
+
+**团队标准方式 — AFI 统一环境**：
+
+共享配置从包索引安装并锁定经过验证的 AgentSociety 2.8.2，不依赖任何人的本地源码路径：
+
 ```bash
-pip install agentsociety2
+uv sync --extra test
+source .venv/bin/activate
 ```
 
-**模式 B — AS checkout（完整，推荐用 AS 源码调试的人）**：
+这种方式默认走适配器的 pip mode，不需要设置 `AS_HOME`。
+
+不使用 uv 的协作者也可以使用标准 pip 环境：
+
 ```bash
-git clone https://github.com/tsinghua-fib-lab/AgentSociety.git /path/to/AgentSociety
-cd /path/to/AgentSociety && python -m venv .venv && source .venv/bin/activate
-pip install -e .   # 装 AS + 其依赖
-export AS_HOME=/path/to/AgentSociety   # 指向 checkout（含 .venv + .env）
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[full,test]"
 ```
 
-适配器见 `--as-home` 或 `AS_HOME` 环境变量。**没设 AS_HOME → 走 pip 模式**（用当前 venv 的 python 跑 `agentsociety2.society.cli`）。
+需要调试 AS 源码时，可将与 2.8.2 对应的 checkout 放在被 Git 忽略的 `external/AgentSociety`，然后只在本机环境中覆盖为 editable 安装：
 
-### 3. API key（百炼/DashScope）
+```bash
+git clone https://github.com/tsinghua-fib-lab/AgentSociety.git external/AgentSociety
+uv pip install --python .venv/bin/python --no-deps -e \
+  external/AgentSociety/packages/agentsociety2
+```
+
+该覆盖不写入共享 `pyproject.toml` 或 `uv.lock`，不会强制其他协作者采用相同目录结构。
+
+适配器仍保留 `--as-home`/`AS_HOME` checkout 模式，用于兼容外部独立环境；未设置时使用当前 AFI `.venv` 中的 `agentsociety2`。
+
+### 3. 开发与测试
+
+```bash
+pip install -e ".[test]"
+pytest tests/ -q
+```
+
+`test` extra 安装 pytest 和 AgentSociety，用于完整回归及集成边界测试；它不会启动真实的长时程模拟。
+
+本地推荐直接使用 AFI 的统一解释器：`.venv/bin/python -m pytest tests/ -q`。项目忽略已知的第三方 `stringcase` Python 3.12 转义警告；项目自身的 warning 应在对应测试或 CI 规则中显式处理。pytest 只是测试运行器，真实模拟本身不依赖它。
+
+### 4. API key（百炼/DashScope）
 在项目根放 `.env`（已被 .gitignore，不会上传）：
 ```
 DASHSCOPE_API_KEY=sk-...
 # 或 AS 期望的 LLM 环境变量
 ```
-- 模式 B：`.env` 放 `AS_HOME` 目录；模式 A：放项目根。
+- AFI 统一环境或 pip mode：`.env` 放项目根；兼容 checkout mode：`.env` 放 `AS_HOME` 目录。
 
-### 4. 跑
+### 5. 跑
 ```bash
 # 跑 EW 场景 → AS run → 审计
 python -m afi.cli run-ew scenarios/ew_full.yaml --run-dir runs/myrun --model qwen-plus --audit
@@ -121,6 +149,7 @@ AGENTSOCIETY_LLM_API_KEY=demo-key python demo/ew_tool_adaptation_demo.py
 
 ## 文档
 
+- `docs/management/README.md` — **当前开工与管理入口（95 项要求、缺陷、运行、接口变更、责任分工）**
 - `docs/progress-summary.md` — 平台搭建进展总结（规划 vs 实际）
 - `docs/collaboration-guide.md` — **协作开发指南（给项目管理者+协作者，含 PR/review/冲突/分支保护）**
 - `docs/technical-architecture.md` — 技术架构 + §12 完成度
@@ -137,7 +166,7 @@ AGENTSOCIETY_LLM_API_KEY=demo-key python demo/ew_tool_adaptation_demo.py
 - **ai-freedom-island (AFI)** — EW 可运行复现 + 审计扩展（audit.py + AWI + crime_log）
 
 B1 工具扩展已覆盖 EW 当前公开目录的 113/113 个唯一工具名称。规划类 6 个工具由
-`PlanningSpace` 提供专用实现；内容类 6 个工具由 `BlogSpace` 提供专用实现；经济、治理、能量、消息、犯罪和地标也由专用环境负责；其余 89 个由可扩展 `EWToolSpace` 注册。实时外部能力通过 provider 请求接口接入。
+`PlanningSpace` 提供专用实现；内容类 6 个工具由 `BlogSpace` 提供专用实现；经济、治理、消息和地标等能力也由专用环境负责；其余 68 个由可扩展 `EWToolSpace` 注册，其中 62 个是通用本地契约实现、6 个是 provider 边界。EnergySpace 和 CrimeSpace 的 9 个平台安全工具不计入这 113 项 EW 公开目录。实时外部能力通过 provider 请求接口接入。
 这里的 113/113 表示目录、唯一实现者和路由覆盖，不表示每个通用工具都已完成领域级语义验收。
 工具按 EW 公开语义重写，未复制上游代码。
 

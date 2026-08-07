@@ -2,7 +2,7 @@
 
 > 你第一次做多人协作研发的项目管理，不懂 PR/merge/冲突。这份文档把概念到流程全讲清楚，按它做就行。
 > 适用：afi-platform（Python，GitHub `zhangjun221/afi-platform`）。小研究团队（几人），不上重型工程流程。
-> 配套：`README.md`（Setup）、`CONTRIBUTING.md`（backlog + 怎么领任务）。
+> 配套：`README.md`（Setup）、`docs/management/README.md`（当前任务/owner/证据）、`CONTRIBUTING.md`（backlog）。
 
 ---
 
@@ -106,13 +106,13 @@
 git clone https://github.com/zhangjun221/afi-platform.git
 cd afi-platform
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[yaml]"
+pip install -e ".[test]"
 # AS 后端二选一（见 README）；只做 audit/归因不用 AS
 ```
 
 ### 每次干活的循环
 ```bash
-# 0. 拉最新 main
+# 0. 从管理入口确认 Requirement/Defect ID，再拉最新 main
 git checkout main
 git pull origin main
 
@@ -128,7 +128,7 @@ git commit -m "feat: RelationshipSpace env 骨架"
 git push -u origin feat/relationship-space
 
 # 4. 去 GitHub 网页开 PR（GitHub 会提示 "Compare & pull request"）
-#    PR 标题写成 commit 规范格式，描述写改了啥 + 怎么验收的（见 CONTRIBUTING）
+#    PR 标题写成 commit 规范格式，填写 Requirement/Defect、owner/reviewer、证据和 schema 变化
 
 # 5. 等 CI 跑 + 管理者 review
 #    - 要改的话：本地继续改 → git add/commit → git push（同一分支追加，PR 自动更新）
