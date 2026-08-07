@@ -55,15 +55,15 @@ pip install -e .
 pip install -e ".[full]"
 ```
 
-**模式 B — AS checkout（完整，推荐用 AS 源码调试的人）**：
+**模式 B — 复用 AS checkout（推荐本地已有 AgentSociety 源码和环境时使用）**：
 ```bash
 git clone https://github.com/tsinghua-fib-lab/AgentSociety.git /path/to/AgentSociety
-cd /path/to/AgentSociety && python -m venv .venv && source .venv/bin/activate
-pip install -e .   # 装 AS + 其依赖
-export AS_HOME=/path/to/AgentSociety   # 指向 checkout（含 .venv + .env）
+cd /path/to/AgentSociety
+uv sync
+export AS_HOME=/path/to/AgentSociety   # 指向含 .venv 和 .env 的 checkout
 ```
 
-适配器见 `--as-home` 或 `AS_HOME` 环境变量。**没设 AS_HOME → 走 pip 模式**（用当前 venv 的 python 跑 `agentsociety2.society.cli`）。
+不需要把 AgentSociety 源码移动或复制进 afi-platform。适配器通过 `--as-home` 或 `AS_HOME` 使用 checkout 中的 `.venv/bin/python`，同时把 afi-platform 根目录作为 `WORKSPACE_PATH` 注入，以发现 `custom/envs/`。**没设 AS_HOME → 走 pip 模式**（用当前 venv 的 Python 运行 `agentsociety2.society.cli`）。
 
 ### 3. 开发与测试
 
@@ -73,6 +73,15 @@ pytest tests/ -q -W error
 ```
 
 `test` extra 安装 pytest 和 AgentSociety，用于完整回归及集成边界测试；它不会启动真实的长时程模拟。
+
+如果使用模式 B，并希望直接复用 checkout 的完整 AgentSociety 环境运行本项目测试，可在 AgentSociety 环境中安装 pytest，然后从 afi-platform 根目录执行：
+
+```bash
+uv pip install --python "$AS_HOME/.venv/bin/python" "pytest>=9.0.2"
+"$AS_HOME/.venv/bin/python" -m pytest tests/ -q -W error
+```
+
+这种方式不会复制后端源码；pytest 只是测试运行器，模拟本身不依赖它。
 
 ### 4. API key（百炼/DashScope）
 在项目根放 `.env`（已被 .gitignore，不会上传）：
