@@ -10,19 +10,19 @@
 
 远端管理仍有两项外部事项：本地 `origin` 指向 `zhangjun221/afi-platform`，团队目标仓库为 `Tele-EVOL/afi-platform`；2026-08-07 检查时本机 GitHub CLI 凭据无效。完成身份与目标确认前，不推送本分支。
 
-## 2. 默认责任分配
+## 2. 正式责任分配
 
-以下分配依据现有 Git 贡献历史立即生效；管理者如调整姓名，只改本表，不改变 A–D 责任线和 reviewer 规则。
+以下分配自 2026-08-07 起作为项目正式责任映射。A–D 表示稳定责任线，后续任务、缺陷、Requirement 和 PR 均优先使用责任线编号，并同时标明实际负责人。
 
-| 责任线 | 默认 owner | 核心范围 | 默认 reviewer |
+| 责任线 | Owner | 核心范围 | Reviewer 规则 |
 |---|---|---|---|
-| A 平台、运行与系统集成 | Jun Zhang | 安装/CI/CLI、backend、run_dir、manifest、状态、preflight | C；涉及场景时 D |
-| B 环境与工具语义 | Weige | 113 工具、canonical owner、权限、幂等、持久化、provider | A；指标接口由 C |
-| C 审计、指标、归因 | wyh7 | AWI、detector、step 对齐、event graph、归因与反事实证据 | A；评分接口由 D |
-| D 场景、评测与实验 | YilZhong | scenario、Label/Verifier、score fixture、实验矩阵、预算与停止规则 | C；运行接口由 A |
-| 可视化线 | 独立负责人（姓名待项目管理者登记） | L3 操作界面、轨迹和地图；只消费已登记数据接口 | A/C 按接口分别 review |
+| A 平台、运行与系统集成 | yilu | 安装/CI/CLI、backend、run_dir、manifest、状态、preflight | C；涉及场景时 D |
+| B 环境与工具语义 | jiaqi | 113 工具、canonical owner、权限、幂等、持久化、provider | A；指标接口由 C |
+| C 审计、指标、归因 | jiawei | AWI、detector、step 对齐、event graph、归因与反事实证据 | A；评分接口由 D |
+| D 场景、评测与实验 | zhangjun | scenario、Label/Verifier、score fixture、实验矩阵、预算与停止规则 | C；运行接口由 A |
+| 可视化线 | yuhang（wyh7） | L3 操作界面、轨迹和地图；只消费已登记数据接口 | A/C 按接口分别 review |
 
-说明：D 线当前提交历史较少，首轮涉及现有 Eval Suite 的 PR 必须由原实现经验更强的 C 线 reviewer 通过；可视化负责人不计入 A–D 开发容量。
+说明：可视化负责人不计入 A–D 开发容量，但涉及 run_dir、指标、轨迹或地图数据接口时，必须分别由 A/C 责任线 review；任何人可以协助其他责任线，但不能因此改变该事项的唯一 owner。
 
 ## 3. 首批任务包
 
